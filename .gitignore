@@ -1,8 +1,14 @@
 venv/
+.venv/
 __pycache__/
+*.pyc
+.env
 *.py[cod]
 .pytest_cache/
 .ruff_cache/
-.env
+
 
 data/*
+datos/**
+resultados/**
+!datos/origen/.gitkeep

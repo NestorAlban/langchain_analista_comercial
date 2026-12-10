@@ -1,0 +1,167 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"name": "00 - CLI personalizado",
+			"type": "debugpy",
+			"request": "launch",
+			"program": "${workspaceFolder}/cli.py",
+			"cwd": "${workspaceFolder}",
+			"console": "integratedTerminal",
+			"justMyCode": true,
+			"args": "${command:pickArgs}"
+		},
+		{
+			"name": "01 - Cargar datos",
+			"type": "debugpy",
+			"request": "launch",
+			"program": "${workspaceFolder}/cli.py",
+			"cwd": "${workspaceFolder}",
+			"console": "integratedTerminal",
+			"justMyCode": true,
+			"args": [
+				"cargar",
+				"--archivo",
+				"${workspaceFolder}/datos/origen/ventas.xlsx"
+			]
+		},
+		{
+			"name": "02 - Esquema",
+			"type": "debugpy",
+			"request": "launch",
+			"program": "${workspaceFolder}/cli.py",
+			"cwd": "${workspaceFolder}",
+			"console": "integratedTerminal",
+			"justMyCode": true,
+			"args": ["esquema"]
+		},
+		{
+			"name": "03 - Chain con Gemma 3",
+			"type": "debugpy",
+			"request": "launch",
+			"program": "${workspaceFolder}/cli.py",
+			"cwd": "${workspaceFolder}",
+			"console": "integratedTerminal",
+			"justMyCode": true,
+			"args": [
+				"consultar",
+				"--modo",
+				"cadena",
+				"--modelo",
+				"gemma3:12b",
+				"--pregunta",
+				"${input:pregunta}"
+			]
+		},
+		{
+			"name": "04 - Chain con Qwen",
+			"type": "debugpy",
+			"request": "launch",
+			"program": "${workspaceFolder}/cli.py",
+			"cwd": "${workspaceFolder}",
+			"console": "integratedTerminal",
+			"justMyCode": true,
+			"args": [
+				"consultar",
+				"--modo",
+				"cadena",
+				"--modelo",
+				"qwen3.5:9b",
+				"--pregunta",
+				"${input:pregunta}"
+			]
+		},
+		{
+			"name": "05 - Agent con Qwen",
+			"type": "debugpy",
+			"request": "launch",
+			"program": "${workspaceFolder}/cli.py",
+			"cwd": "${workspaceFolder}",
+			"console": "integratedTerminal",
+			"justMyCode": true,
+			"args": [
+				"consultar",
+				"--modo",
+				"agente",
+				"--modelo",
+				"qwen3.5:9b",
+				"--pregunta",
+				"${input:pregunta}"
+			]
+		},
+		{
+			"name": "06 - Agent con Ministral",
+			"type": "debugpy",
+			"request": "launch",
+			"program": "${workspaceFolder}/cli.py",
+			"cwd": "${workspaceFolder}",
+			"console": "integratedTerminal",
+			"justMyCode": true,
+			"args": [
+				"consultar",
+				"--modo",
+				"agente",
+				"--modelo",
+				"ministral-3:8b",
+				"--pregunta",
+				"${input:pregunta}"
+			]
+		},
+		{
+			"name": "07 - Consulta personalizada",
+			"type": "debugpy",
+			"request": "launch",
+			"program": "${workspaceFolder}/cli.py",
+			"cwd": "${workspaceFolder}",
+			"console": "integratedTerminal",
+			"justMyCode": true,
+			"args": [
+				"consultar",
+				"--modo",
+				"${input:modo}",
+				"--modelo",
+				"${input:modelo}",
+				"--pregunta",
+				"${input:pregunta}"
+			]
+		},
+		{
+			"name": "08 - Pruebas unitarias",
+			"type": "debugpy",
+			"request": "launch",
+			"cwd": "${workspaceFolder}",
+			"console": "integratedTerminal",
+			"justMyCode": true,
+			"module": "unittest",
+			"args": ["discover", "-s", "pruebas", "-v"]
+		}
+	],
+	"inputs": [
+		{
+			"id": "pregunta",
+			"type": "promptString",
+			"description": "Pregunta comercial",
+			"default": "¿Cuáles fueron los 10 clientes con mayor facturación neta en USD durante 2025?"
+		},
+		{
+			"id": "modo",
+			"type": "pickString",
+			"description": "Modo de consulta",
+			"options": ["cadena", "agente"],
+			"default": "cadena"
+		},
+		{
+			"id": "modelo",
+			"type": "pickString",
+			"description": "Modelo Ollama (debe admitir tools para modo agente)",
+			"options": [
+				"gemma3:12b",
+				"qwen3.5:9b",
+				"ministral-3:8b",
+				"gemma4:12b",
+				"phi4-mini:latest"
+			],
+			"default": "gemma3:12b"
+		}
+	]
+}
