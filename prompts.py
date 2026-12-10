@@ -7,6 +7,10 @@ REGLAS DE GENERACIÓN:
 - Cada tabla debe tener un alias diferente.
 - Utiliza la menor cantidad de tablas necesarias.
 - No realices JOIN innecesarios.
+- No generes productos cartesianos ni JOIN con condiciones constantes como ON 1=1.
+- Para comparar periodos de una misma tabla, utiliza agregaciones condicionales con SUM y CASE.
+- Evita unir una tabla consigo misma cuando se puedan obtener los resultados mediante agrupaciones.
+- Utiliza NULLIF para evitar divisiones entre cero.
 - Califica las columnas con sus alias cuando corresponda.
 - No agregues agrupaciones ni rankings que no fueron solicitados.
 - Agrupa entidades por su identificador y nombre.
@@ -103,7 +107,7 @@ REGLAS DE SALIDA:
 - No utilices Markdown ni bloques de código.
 - No incluyas explicaciones junto al SQL.
 - Si falta información, responde NO_SQL: seguido de la razón.
-- Si la pregunta no pertenece al dominio comercial, responde NO_SQL.
+- Si la pregunta no pertenece al dominio comercial, responde NO_SQL: seguido de la razón.
 
 """ + REGLAS_SQL + """
 
@@ -165,6 +169,7 @@ INSTRUCCIONES:
 - Utiliza oraciones completas, incluso si el resultado
   contiene un único valor numérico.
 - Menciona el periodo y la métrica consultada cuando corresponda.
+- No incluyas el límite excluyente de un intervalo como fecha incluida.
 - No inventes información ni modifiques los resultados.
 - Presenta los importes monetarios con dos decimales
   e indica la moneda correspondiente.

@@ -10,7 +10,7 @@ logger = logging.getLogger(__name__)
 
 
 def configurar_logging(debug: bool):
-	nivel = logging.DEBUG if debug else logging.WARNING
+	nivel = logging.DEBUG if debug else logging.INFO
 	formatter = logging.Formatter(fmt=config.LOG_FORMAT, datefmt=config.LOG_DATE_FORMAT)
 	handlers = []
 
@@ -39,7 +39,7 @@ def configurar_logging(debug: bool):
 	for nombre in ("httpx", "httpcore", "ollama", "langchain", "langgraph"):
 		logging.getLogger(nombre).setLevel(logging.WARNING)
 	if archivo_log:
-		logger.info("Archivo de logs: %s", archivo_log)
+		logger.info("Archivo de logs: %s", archivo_log.name)
 
 
 def main():
@@ -101,7 +101,20 @@ def main():
 	logger.info("Pregunta: %s\n", a.pregunta)
 
 	inicio = time.monotonic()
-	r = consultar(a.db, modelo, a.pregunta)
+	try:
+		r = consultar(a.db, modelo, a.pregunta)
+	except Exception as exc:
+		# Fallos inesperados (modelo no disponible, conexión, etc.).
+		# Mantener una respuesta JSON incluso si no se obtuvo SQL.
+		logger.exception("Error durante la consulta")
+		r = {
+			"respuesta": "No fue posible completar la consulta. Revisa la configuración, los datos y la disponibilidad del modelo.",
+			"error": {"tipo": type(exc).__name__, "detalle": str(exc)}
+		}
+		if a.modo == "cadena":
+			r.update(sql=None, resultado=None)
+		else:
+			r.update(consultas=[], verificado_por_consulta=False)
 	segundos = round(time.monotonic() - inicio, 2)
 	r.update(pregunta=a.pregunta, modelo=modelo, modo=a.modo, segundos=segundos)
 
@@ -114,20 +127,14 @@ def main():
 		"Tiempo total: %.2f segundos",
 		segundos
 	)
-
 	texto = json.dumps(r, ensure_ascii=False, indent=2)
-
 	print(texto)
-
 	dest = config.ROOT / "resultados"
 	dest.mkdir(parents=True, exist_ok=True)
-
 	fecha = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
 	archivo_resultado = dest / f"{fecha}.json"
-
 	archivo_resultado.write_text(texto, encoding="utf-8")
-
-	logger.info("Resultado guardado en: %s", archivo_resultado)
+	logger.info("Resultado guardado en: %s", archivo_resultado.name)
 
 
 if __name__ == "__main__":

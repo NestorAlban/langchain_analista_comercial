@@ -57,7 +57,7 @@
     "id": "P10",
     "nivel": "analisis",
     "pregunta": "¿En qué porcentaje creció la facturación neta de 2025 respecto a 2024?",
-    "esperado": "Aproximadamente 4.75%"
+    "esperado": "Calcular con SQL de referencia; 4.75% era una estimación pendiente de confirmar"
   },
   {
     "id": "P11",

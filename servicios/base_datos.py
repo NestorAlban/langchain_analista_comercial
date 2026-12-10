@@ -78,15 +78,7 @@ def ejecutar(db, sql, limite=100, segundos=10):
 		c.set_authorizer(autorizar)
 		fin = time.monotonic() + segundos
 		c.set_progress_handler(lambda: int(time.monotonic() > fin), 1000)
-		try:
-			cur = c.execute(sql)
-
-		except sqlite3.DatabaseError:
-			logger.exception(
-				"Error ejecutando la consulta SQL:\n%s",
-				sql
-			)
-			raise
+		cur = c.execute(sql)
 		rows = cur.fetchmany(limite + 1)
 		return {
 			"columnas": [x[0] for x in cur.description],

@@ -94,11 +94,12 @@ def main():
 					try:
 						resultado = json.loads(proceso.stdout)
 						registro["resultado"] = resultado
-						registro["estado"] = (
-							"pendiente_validacion"
-							if resultado.get("respuesta")
-							else "respuesta_vacia"
-						)
+						if resultado.get("error"):
+							registro["estado"] = "error_consulta"
+						elif not resultado.get("respuesta"):
+							registro["estado"] = "respuesta_vacia"
+						else:
+							registro["estado"] = "pendiente_validacion"
 					except (ValueError, AttributeError):
 						registro["estado"] = "salida_no_json"
 			except subprocess.TimeoutExpired as exc:

@@ -8,6 +8,7 @@ import config
 from config import CONTEXTO
 from prompts import AGENTE
 from servicios.base_datos import esquema, ejecutar, TABLAS
+from servicios.errores import error_sql, error_respuesta, respuesta_vacia, texto_visible
 
 logger = logging.getLogger(__name__)
 
@@ -18,6 +19,7 @@ def consultar(db, modelo, pregunta):
 	from langchain_ollama import ChatOllama
 
 	traza = []
+	errores_esquema = []
 
 	# Herramientas
 	@tool
@@ -30,7 +32,15 @@ def consultar(db, modelo, pregunta):
 	def consultar_esquema() -> str:
 		"""Obtiene columnas, claves y relaciones de las tablas."""
 		logger.debug("Herramienta: consultar_esquema")
-		return esquema(db)
+		try:
+			resultado = esquema(db)
+			errores_esquema.clear()
+			return resultado
+		except Exception as exc:
+			respuesta, error = error_sql(exc)
+			errores_esquema.append(error)
+			logger.warning("No se pudo consultar el esquema: %s", error['detalle'])
+			return json.dumps({'error': error, 'respuesta': respuesta}, ensure_ascii=False)
 
 	@tool
 	def ejecutar_sql(sql: str) -> str:
@@ -53,8 +63,8 @@ def consultar(db, modelo, pregunta):
 			)
 
 		except Exception as exc:
-			resultado = {"error": str(exc)}
-
+			respuesta, error = error_sql(exc)
+			resultado = {"error": error, "respuesta": respuesta}
 			logger.warning("Consulta SQL fallida: %s", exc)
 
 		logger.debug(
@@ -83,7 +93,17 @@ def consultar(db, modelo, pregunta):
 	parametros = {"messages": [{"role": "user", "content": pregunta}]}
 	configuracion = {"recursion_limit": 12}
 
-	r = agente.invoke(parametros, config=configuracion)
+	try:
+		r = agente.invoke(parametros, config=configuracion)
+	except Exception as exc:
+		logger.exception("Error durante la ejecución del agente")
+		respuesta, error = error_respuesta(exc)
+		return {
+		"respuesta": respuesta,
+			"consultas": traza,
+			"verificado_por_consulta": any("filas" in x["resultado"] for x in traza),
+			"error": error
+		}
 
 	# Depurar mensajes
 	mensajes = r["messages"]
@@ -118,22 +138,34 @@ def consultar(db, modelo, pregunta):
 		)
 
 	# Respuesta Final
-	ultimo_mensaje = mensajes[-1]
-	respuesta = ultimo_mensaje.content
-	if not respuesta or (isinstance(respuesta, str) and not respuesta.strip()):
-		logger.warning("El agente terminó sin respuesta visible.")
-		logger.debug(
-			"Motivo de finalización: %s",
-			ultimo_mensaje.response_metadata.get("done_reason", "Desconocido"),
-		)
+	ultimo_mensaje = mensajes[-1] if mensajes else None
+	respuesta = texto_visible(ultimo_mensaje.content) if ultimo_mensaje and ultimo_mensaje.type == "ai" else ""
+	verificado_por_consulta = any("filas" in registro["resultado"] for registro in traza)
 
-	# Respuesta
-	verificado_por_consulta = any(
-		"filas" in registro["resultado"] for registro in traza
-	)
-
-	return {
+	resultado_final = {
 		"respuesta": respuesta,
 		"consultas": traza,
-		"verificado_por_consulta": verificado_por_consulta,
+		"verificado_por_consulta": verificado_por_consulta
 	}
+	if traza and traza[-1]["resultado"].get("error"):
+		fallo = traza[-1]["resultado"]
+		respuesta = fallo["respuesta"]
+		if verificado_por_consulta:
+			respuesta += " Los datos de consultas anteriores se conservan en el resultado JSON, pero no garantizan una respuesta completa."
+		resultado_final.update(respuesta=respuesta, error=fallo["error"])
+	elif errores_esquema and not verificado_por_consulta:
+		resultado_final.update(
+			respuesta="No fue posible consultar el esquema de la base de datos.",
+			error=errores_esquema[-1]
+		)
+	elif not respuesta:
+		logger.warning("El agente terminó sin respuesta visible.")
+		if ultimo_mensaje:
+			logger.debug(
+				"Motivo de finalización: %s",
+				ultimo_mensaje.response_metadata.get("done_reason", "Desconocido")
+			)
+		respuesta, error = respuesta_vacia()
+		resultado_final.update(respuesta=respuesta, error=error)
+
+	return resultado_final

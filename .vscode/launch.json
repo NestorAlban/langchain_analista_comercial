@@ -162,7 +162,7 @@
 			"cwd": "${workspaceFolder}",
 			"console": "integratedTerminal",
 			"justMyCode": true,
-			"subProcess": true,
+			"subProcess": false,
 			"args": ["--modo", "ambos", "--debug", "--timeout", "300"]
 		},
 		{
@@ -173,7 +173,7 @@
 			"cwd": "${workspaceFolder}",
 			"console": "integratedTerminal",
 			"justMyCode": true,
-			"subProcess": true,
+			"subProcess": false,
 			"args": ["--modo", "cadena", "--debug", "--timeout", "300"]
 		},
 		{
@@ -184,7 +184,7 @@
 			"cwd": "${workspaceFolder}",
 			"console": "integratedTerminal",
 			"justMyCode": true,
-			"subProcess": true,
+			"subProcess": false,
 			"args": ["--modo", "agente", "--debug", "--timeout", "300"]
 		}
 	],
