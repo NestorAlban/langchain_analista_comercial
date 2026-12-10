@@ -134,6 +134,58 @@
 			"justMyCode": true,
 			"module": "unittest",
 			"args": ["discover", "-s", "pruebas", "-v"]
+		},
+		{
+			"name": "09 - Consulta personalizada con logs",
+			"type": "debugpy",
+			"request": "launch",
+			"program": "${workspaceFolder}/cli.py",
+			"cwd": "${workspaceFolder}",
+			"console": "integratedTerminal",
+			"justMyCode": true,
+			"args": [
+				"--debug",
+				"consultar",
+				"--modo",
+				"${input:modo}",
+				"--modelo",
+				"${input:modelo}",
+				"--pregunta",
+				"${input:pregunta}"
+			]
+		},
+		{
+			"name": "10 - Test evaluación completa",
+			"type": "debugpy",
+			"request": "launch",
+			"program": "${workspaceFolder}/pruebas/test_evaluar.py",
+			"cwd": "${workspaceFolder}",
+			"console": "integratedTerminal",
+			"justMyCode": true,
+			"subProcess": true,
+			"args": ["--modo", "ambos", "--debug", "--timeout", "300"]
+		},
+		{
+			"name": "11 - Test evaluación Chain",
+			"type": "debugpy",
+			"request": "launch",
+			"program": "${workspaceFolder}/pruebas/test_evaluar.py",
+			"cwd": "${workspaceFolder}",
+			"console": "integratedTerminal",
+			"justMyCode": true,
+			"subProcess": true,
+			"args": ["--modo", "cadena", "--debug", "--timeout", "300"]
+		},
+		{
+			"name": "12 - Test evaluación Agent",
+			"type": "debugpy",
+			"request": "launch",
+			"program": "${workspaceFolder}/pruebas/test_evaluar.py",
+			"cwd": "${workspaceFolder}",
+			"console": "integratedTerminal",
+			"justMyCode": true,
+			"subProcess": true,
+			"args": ["--modo", "agente", "--debug", "--timeout", "300"]
 		}
 	],
 	"inputs": [

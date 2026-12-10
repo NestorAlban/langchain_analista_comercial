@@ -1,8 +1,11 @@
 """LCEL: prompt | modelo | parser; validación y ejecución explícitas."""
 import json
-from config import CONTEXTO
+import logging
+from config import CONTEXTO, LOG_PROMPTS, LOG_METADATOS
 from servicios.base_datos import esquema, ejecutar
 from prompts import SQL, RESPUESTA
+
+logger = logging.getLogger(__name__)
 
 def consultar(db, modelo, pregunta):
 	from langchain_ollama import ChatOllama
@@ -30,22 +33,27 @@ def consultar(db, modelo, pregunta):
 		'pregunta': pregunta
 	}
 
-	# Info del prompt que se manda
-	prompt_formateado = prompt.invoke(parametros)
-	# print("\n--- PROMPT DE GENERACIÓN SQL ---")
-	# for message in prompt_formateado.to_messages():
-	# 	print(f"\n[{message.type}]")
-	# 	print(message.content)
+	# Inspección opcional del prompt y respuesta original.
+	if LOG_PROMPTS:
+		logger.debug(
+			"Prompt SQL:\n%s",
+			prompt.invoke(parametros).to_string()
+		)
 
-	# Ejecutar sin parser
 	cadena = prompt | llm
 	respuesta_modelo = cadena.invoke(parametros)
-	# print("\n--- RESPUESTA ORIGINAL DEL MODELO ---")
-	# print(respuesta_modelo.content)
-	# print("\n--- METADATOS ---")
-	# print(respuesta_modelo.response_metadata)
+	metadatos = respuesta_modelo.response_metadata
+	if LOG_METADATOS:
+		logger.debug("Metadatos SQL: %s", metadatos)
 
-	# Extrar texto
+	duracion = metadatos.get("total_duration")
+	if duracion is not None:
+		logger.debug(
+			"Generación SQL: %.2f segundos",
+			duracion / 1_000_000_000
+		)
+
+	# Extraer texto
 	parser = StrOutputParser()
 	sql = parser.invoke(respuesta_modelo).strip()
 
@@ -60,13 +68,20 @@ def consultar(db, modelo, pregunta):
 	if sql.startswith('```') and sql.endswith('```'):
 		sql = '\n'.join(sql.splitlines()[1:-1]).strip()
 
-	# print("\n--- SQL PROCESADO ---")
-	# print(sql)
+	logger.debug("SQL generado:\n%s\n", sql)
 
 	# Validar y ejecutar consulta
 	resultado = ejecutar(db, sql)
-	# print("\n--- RESULTADO SQLITE ---")
-	# print(resultado)
+	logger.debug(
+		"Resultado SQLite:\n"
+		"Columnas: %s\n"
+		"Filas (%s): %s\n"
+		"Truncado: %s\n",
+		", ".join(resultado["columnas"]),
+		len(resultado["filas"]),
+		resultado["filas"],
+		resultado["truncado"]
+	)
 
 	# Generar respuesta en lenguaje natural
 	cadena_respuesta = (

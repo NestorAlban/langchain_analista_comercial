@@ -1,8 +1,11 @@
 """Importación atómica: conserva relaciones, anonimiza nombres y verifica integridad."""
 import sqlite3
+import logging
 from pathlib import Path
 from datetime import datetime, date
 from openpyxl import load_workbook
+
+logger = logging.getLogger(__name__)
 
 # Nombre final, columna de origen, tipo de conversión.
 ESQUEMA = {
@@ -54,7 +57,7 @@ def completar_referencia(conn, tabla, campo_id, id_registro):
 	)
 
 	if cursor.rowcount > 0:
-		print(f"[ADVERTENCIA] {tabla} faltante: {id_registro}")
+		logger.warning("%s faltante: %s", tabla, id_registro)
 		return True
 
 	return False
@@ -119,8 +122,6 @@ def cargar(archivo: Path, destino: Path):
 					values = [convertir(fila[i],tipo,fila[indices[0]]) for i,(_,_,tipo) in zip(indices,campos)]
 					if values[0] is None:
 						raise ValueError('identificador vacío')
-					if (hoja == "FacturacionDocumentos" and num == 167):
-						print(fila)
 					if hoja == "FacturacionDocumentos":
 						completar_referencia(
 							conn, "Cliente", "IdCliente", values[4]

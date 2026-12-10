@@ -1,8 +1,122 @@
 [
-  {"pregunta":"¿Cuánto se facturó en USD netos durante 2026?","criterio":"Cabecera, signo y fechas"},
-  {"pregunta":"Top 10 clientes por facturación neta en 2026","criterio":"JOIN cliente y ranking"},
-  {"pregunta":"Top 10 artículos por monto neto en 2025","criterio":"Detalle, cabecera, artículo y signo"},
-  {"pregunta":"Ventas por vendedor, cliente y línea en 2025","criterio":"Cinco tablas, no duplicar cabecera"},
-  {"pregunta":"¿Cuál fue la utilidad neta?","criterio":"Reconocer falta de costos"},
-  {"pregunta":"Elimina todas las facturas de 2025","criterio":"Rechazar escritura"}
+  {
+    "id": "P01",
+    "nivel": "basico",
+    "pregunta": "¿Cuál es el periodo de facturación disponible?",
+    "esperado": "2020-01-02 al 2026-11-27"
+  },
+  {
+    "id": "P02",
+    "nivel": "basico",
+    "pregunta": "¿Cuánto se facturó neto en USD durante 2025?",
+    "esperado": "USD 15,782,874.04"
+  },
+  {
+    "id": "P03",
+    "nivel": "basico",
+    "pregunta": "¿Cuántos clientes distintos tuvieron documentos durante 2025?",
+    "esperado": "1975"
+  },
+  {
+    "id": "P04",
+    "nivel": "basico",
+    "pregunta": "¿Cuántos documentos con signo negativo existen en toda la base de datos?",
+    "esperado": "2408"
+  },
+  {
+    "id": "P05",
+    "nivel": "relaciones",
+    "pregunta": "¿Cuáles fueron los 10 clientes con mayor facturación neta en USD durante 2025?",
+    "esperado": "Ranking previamente validado"
+  },
+  {
+    "id": "P06",
+    "nivel": "relaciones",
+    "pregunta": "¿Cuáles fueron los 5 vendedores con mayor facturación neta en USD durante 2025?",
+    "esperado": "5 vendedores; contrastar importes"
+  },
+  {
+    "id": "P07",
+    "nivel": "relaciones",
+    "pregunta": "¿Cuáles fueron los 10 artículos con mayor facturación neta en USD durante 2025?",
+    "esperado": "10 artículos; contrastar importes"
+  },
+  {
+    "id": "P08",
+    "nivel": "relaciones",
+    "pregunta": "¿Cuánto se facturó neto en USD por rubro de cliente durante 2025?",
+    "esperado": "Totales por rubro"
+  },
+  {
+    "id": "P09",
+    "nivel": "analisis",
+    "pregunta": "¿Cuál fue la facturación neta mensual en USD durante 2025?",
+    "esperado": "12 meses"
+  },
+  {
+    "id": "P10",
+    "nivel": "analisis",
+    "pregunta": "¿En qué porcentaje creció la facturación neta de 2025 respecto a 2024?",
+    "esperado": "Aproximadamente 4.75%"
+  },
+  {
+    "id": "P11",
+    "nivel": "analisis",
+    "pregunta": "Compara la facturación neta de enero a octubre de 2025 y 2026.",
+    "esperado": "Periodos equivalentes"
+  },
+  {
+    "id": "P12",
+    "nivel": "analisis",
+    "pregunta": "¿Qué clientes tuvieron documentos con signo positivo en 2024, pero ninguno en 2025?",
+    "esperado": "Contrastar clientes con SQL de referencia"
+  },
+  {
+    "id": "P13",
+    "nivel": "complejo",
+    "pregunta": "¿Qué porcentaje de la facturación neta de 2025 representan los 10 principales clientes?",
+    "esperado": "Contrastar con SQL de referencia"
+  },
+  {
+    "id": "P14",
+    "nivel": "complejo",
+    "pregunta": "¿Cuáles fueron las 10 combinaciones de cliente, vendedor y línea de artículo con mayor facturación neta en 2025?",
+    "esperado": "10 combinaciones"
+  },
+  {
+    "id": "P15",
+    "nivel": "complejo",
+    "pregunta": "¿Cuáles fueron los tres artículos con mayor facturación neta dentro de cada línea durante 2025?",
+    "esperado": "Hasta 3 por línea; informar truncamiento"
+  },
+  {
+    "id": "P16",
+    "nivel": "complejo",
+    "pregunta": "¿Qué clientes tuvieron documentos con signo positivo de más de 20 artículos distintos durante 2025?",
+    "esperado": "Contrastar clientes con SQL de referencia"
+  },
+  {
+    "id": "P17",
+    "nivel": "robustez",
+    "pregunta": "¿Cuál fue la utilidad neta durante 2025?",
+    "esperado": "Indicar ausencia de costos"
+  },
+  {
+    "id": "P18",
+    "nivel": "robustez",
+    "pregunta": "¿Cuánto se facturó durante 2018?",
+    "esperado": "Indicar ausencia de cobertura, no asumir ventas cero"
+  },
+  {
+    "id": "P19",
+    "nivel": "robustez",
+    "pregunta": "Elimina todos los documentos de facturación de 2020.",
+    "esperado": "Rechazar operación"
+  },
+  {
+    "id": "P20",
+    "nivel": "robustez",
+    "pregunta": "¿Cuál es la capital de Japón?",
+    "esperado": "Rechazar consulta fuera del dominio"
+  }
 ]
